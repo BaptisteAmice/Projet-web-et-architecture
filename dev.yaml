@@ -1,0 +1,150 @@
+services:
+  front: 
+    image: node:latest
+    networks:
+      - frontend
+
+    working_dir:
+        /var/lib/front/fr-administration-front
+    
+    #Runs the commands needed to launch Angular in dev mode
+    command:
+        - sh
+        - -c
+        - |
+          npm install -g @angular/cli
+          npm install
+          curl back:3000 | echo connection to back ok !
+          ng serve --port 4200 --host 0.0.0.0 --disable-host-check
+          
+    #Forwarding on 4200 to indicate that the front is in dev mode
+    ports: 
+      - 4200:4200
+    
+    #Mount ./fr-administration-front in the container
+    volumes:
+      - type: bind
+        source: ./
+        target: /var/lib/front
+
+      
+  mysql:
+    networks:
+      - frontend
+    image: mysql:8.0 #Pull mysql 8
+    volumes:
+        - projet-al:/var/lib/mysql
+    ports:
+        - 3306:3306
+    environment: #Yes, logins aren't very secure, but it's just for example
+        MYSQL_ROOT_PASSWORD: secret
+        MYSQL_DATABASE: mydatabase
+
+
+  rabbitmq: 
+    image: rabbitmq:3.13-rc-management
+    networks:
+      - notify
+    ports: 
+      - 5672:5672 #To connect to a queue in RabbitMQ
+      - 15672:15672 #To manage RabbitMQ
+    volumes:
+      - projet-al:/var/lib/rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: myuser
+      RABBITMQ_DEFAULT_PASS: mypassword
+
+  back:
+    image: node:latest
+    networks:
+      - frontend
+      - backend
+      - notify
+    expose:
+      - 3000
+
+    ports:
+      - 3000:3000    
+    
+
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_USER: root
+      MYSQL_PASSWORD: secret
+      MYSQL_DB: mydatabase
+      MYSQL_PORT: 3306
+
+      FRONT_CORS: http://localhost:4200
+
+      RABBITMQ_USER: myuser
+      RABBITMQ_PASS: mypassword
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_QUEUE: email-subscribers
+
+    working_dir:
+        /var/lib/back/fr-administration-back
+
+    #Runs the commands needed to launch NestJS in dev mode
+    command:
+        - sh
+        - -c
+        - |
+          npm install
+          npm start run:dev
+
+    #Mount ./fr-administration-back in the container
+    volumes:
+      - type: bind
+        source: ./
+        target: /var/lib/back
+
+  maildev:
+    image: maildev/maildev
+    networks:
+        - notify
+    ports: 
+      - 1025:1025 #To connect to SMTP server
+      - 1080:1080 #To manage MailDev
+  
+  notify-system:
+   image: springci/graalvm-ce:java17-0.12.x #We use this image because it already contains graalVM
+   networks:
+      - notify
+   depends_on:
+    - rabbitmq
+   restart: on-failure
+   user: root
+   working_dir:
+      /var/lib/notif/notif-system
+   environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: myuser
+      RABBITMQ_PASS: mypassword
+      RABBITMQ_QUEUE: email-subscribers
+
+      SMTP_HOST: maildev
+      SMTP_PORT: 1025
+
+   #Run the app in dev mode
+   command:
+        - sh
+        - -c
+        - |
+          ./mvnw compile quarkus:dev
+    
+   #Mount ./notif-system in the container
+   volumes:
+      - type: bind
+        source: ./
+        target: /var/lib/notif
+
+volumes:
+  projet-al:
+    external: true
+
+networks:
+  frontend:
+  backend:
+  notify:

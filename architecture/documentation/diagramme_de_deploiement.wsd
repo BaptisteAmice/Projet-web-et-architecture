@@ -1,0 +1,36 @@
+@startuml Composants
+
+node "Front" {
+    [Nginx]
+    [Nginx] - [Frontend]
+}
+
+8080 -- Nginx
+'443 -- Nginx
+
+node "Back" {
+    [Frontend] .> Routes : 3000
+    Routes - [Backend]
+    [Backend] - MysqlDriver
+}
+
+
+
+node "Queue" {
+    [Backend] ..> [RabbitMQ] : 5672
+}
+node "NotificationService" {
+    [RabbitMQ] <.. [QUARKUS] : 5672
+    [QUARKUS] - [Notification]
+}
+node "Mail" {
+    [Notification] ..> [Maildev] : 25
+}
+
+'[Maildev] ..> SMTP : 465
+
+database "MySql" {
+    [MysqlDriver] ..> [BDD] : 3306
+}
+
+@enduml

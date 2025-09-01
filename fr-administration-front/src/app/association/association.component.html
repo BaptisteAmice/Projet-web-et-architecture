@@ -1,0 +1,246 @@
+<div class="flex justify-center mt-5">
+  <h1 [hidden]="isConnectedMember && editMod" class=" text-3xl font-extrabold rainbow_text_animated">{{name}}</h1>
+  <form [hidden]="!isConnectedMember || !editMod">
+    <div class="flex justify-center">
+      <label for="assoname">Name</label>
+      <input type="text" id="assoname" #assoname class="block w-full py-1 px-2 ps-10 text-sm text-gray-900 border bg-gray-200  rounded focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-300 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" value={{name}} placeholder={{name}}>
+      <button (click)="setEditMod(false);" class="m-1 shadow bg-red-500 hover:bg-red-400 focus:shadow-outline focus:outline-none text-white font-bold py-2 px-2 rounded" type="button">
+        Cancel
+      </button>
+      <button (click)="setEditMod(false);updateAssociation(assoname.value)" class="m-1 shadow bg-green-500 hover:bg-green-400 focus:shadow-outline focus:outline-none text-white font-bold py-2 px-2 rounded" type="button">
+        Save
+      </button>
+    </div>
+  </form>
+  <div (click)="setEditMod(true)"  [hidden]="!isConnectedMember">
+    <button class="m-1 shadow bg-green-500 hover:bg-green-400 focus:shadow-outline focus:outline-none text-white font-bold py-2 px-2 rounded" type="button">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16">
+        <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+        <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<div class="max-w-5xl rounded shadow-lg mx-auto">
+  <h2 class="text-xl">Members</h2>
+  <table class="text-center min-w-full divide-y divide-gray-200 table-fixed dark:divide-gray-700">
+    <thead>
+      <tr>
+        <th class="p-4 border-b border-blue-gray-100 bg-blue-gray-50">
+          <p class="block font-sans text-sm antialiased font-normal leading-none text-blue-gray-900 opacity-70">
+            id
+          </p>
+        </th>
+        <th class="p-4 border-b border-blue-gray-100 bg-blue-gray-50">
+          <p class="block font-sans text-sm antialiased font-normal leading-none text-blue-gray-900 opacity-70">
+            Name
+          </p>
+        </th>
+        <th class="p-4 border-b border-blue-gray-100 bg-blue-gray-50">
+          <p class="block font-sans text-sm antialiased font-normal leading-none text-blue-gray-900 opacity-70">
+            Role
+          </p>
+        </th>
+        <th class="p-4 border-b border-blue-gray-100 bg-blue-gray-50">
+          <p class="block font-sans text-sm antialiased font-normal leading-none text-blue-gray-900 opacity-70">
+            <!--Details-->
+          </p>
+        </th>
+      </tr>
+        <tr>
+          <th class="p-4 border-b border-blue-gray-100 bg-blue-gray-50">
+          </th>
+          <th class="p-4 border-b border-blue-gray-100 bg-blue-gray-50">
+            <!--<input class="bg-gray-200 dark:bg-gray-300 text-sm appearance-none border-2 border-gray-200 rounded w-full py-1 px-2 text-gray-700 leading-tight focus:outline-none focus:bg-white focus:border-purple-500" id="firstname" type="text" placeholder="John">-->
+            <button id="dropdownMemberButton" data-dropdown-toggle="dropdownMember" data-dropdown-trigger="hover" class="text-white shadow bg-purple-500 hover:bg-purple-400 focus:shadow-outline focus:outline-none font-medium text-sm px-4 py-1.5 text-center inline-flex items-center rounded" type="button">{{memberCurrentName}}
+              <svg class="w-2.5 h-2.5 ms-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
+              </svg>
+            </button>
+
+              <!-- Dropdown menu -->
+              <div id="dropdownMember" class="z-10 hidden bg-white divide-y divide-gray-100 rounded shadow dark:bg-gray-700">
+                  <ul *ngFor="let user of listNonMembers" class="text-sm text-gray-700 dark:text-gray-200" aria-labelledby="dropdownMemberButton">
+                    <li>
+                      <button (click)="modifyMemberIdToadd(user.id, user.firstname, user.lastname)" class="px-6 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white" >{{user.firstname}} {{user.lastname}}</button>
+                    </li>
+                  </ul>
+              </div>
+          </th>
+          <th class="p-4 border-b border-blue-gray-100 bg-blue-gray-50">
+            <!--<input class="bg-gray-200 dark:bg-gray-300 text-sm appearance-none border-2 border-gray-200 rounded w-full py-1 px-2 text-gray-700 leading-tight focus:outline-none focus:bg-white focus:border-purple-500" id="firstname" type="text" placeholder="John">-->
+            <button id="dropdownRoleButton" data-dropdown-toggle="dropdownRole" data-dropdown-trigger="hover" class="text-white shadow bg-purple-500 hover:bg-purple-400 focus:shadow-outline focus:outline-none font-medium text-sm px-4 py-1.5 text-center inline-flex items-center rounded" type="button">{{memberRoleToAdd}}
+              <svg class="w-2.5 h-2.5 ms-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
+              </svg>
+            </button>
+
+              <!-- Dropdown menu -->
+              <div id="dropdownRole" class="z-10 hidden bg-white divide-y divide-gray-100 rounded shadow dark:bg-gray-700">
+                  <ul *ngFor="let role of existingRoles" class="text-sm text-gray-700 dark:text-gray-200" aria-labelledby="dropdownRoleButton">
+                    <li>
+                      <button (click)="modifyMemberRoleToAdd(role)" class="px-6 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white" >{{role}}</button>
+                    </li>
+                  </ul>
+              </div>
+          </th>
+          <th class="p-4 border-b border-blue-gray-100 bg-blue-gray-50">
+            <button (click)="addMember()" class="m-1 shadow bg-yellow-500 hover:bg-yellow-400 focus:shadow-outline focus:outline-none text-white font-bold py-1 px-14 rounded" type="button">
+              +
+            </button>
+          </th>
+        </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let user of listMembers">
+        <td class="p-4 border-b border-blue-gray-50">
+          <p class="block font-sans text-sm antialiased font-normal leading-normal text-blue-gray-900">
+            {{user.id}}
+          </p>
+        </td>
+        <td class="p-4 border-b border-blue-gray-50">
+          <p class="block font-sans text-sm antialiased font-normal leading-normal text-blue-gray-900">
+            {{user.firstname}} {{user.name}}
+          </p>
+        </td>
+        <td class="p-4 border-b border-blue-gray-50">
+          <p class="block font-sans text-sm antialiased font-normal leading-normal text-blue-gray-900">
+            {{user.role}}
+          </p>
+        </td>
+        <td class=" border-b border-blue-gray-50">
+          <a href="/user/{{user.id}}" class="m-1 shadow bg-blue-500 hover:bg-blue-400 focus:shadow-outline focus:outline-none text-white font-bold pl-2 pr-1 pt-2 pb-1 rounded">
+            •••
+          </a>
+          <!--<button (click)="edit()" class="m-1 shadow bg-green-500 hover:bg-green-400 focus:shadow-outline focus:outline-none text-white font-bold py-2 px-2 rounded" type="button">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16">
+              <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+              <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/>
+            </svg>
+          </button>-->
+          <button (click)="removeMember(user.id)" id={{user.id}} class="m-1 shadow bg-red-500 hover:bg-red-400 focus:shadow-outline focus:outline-none text-white font-bold py-2 px-2 rounded" type="button">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
+              <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
+              <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
+            </svg>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="max-w-7xl mt-10 rounded shadow-lg mx-auto">
+  <h2 class=" text-xl">Minutes</h2>
+  <table class="text-center min-w-full divide-y divide-gray-200 table-fixed dark:divide-gray-700">
+    <thead>
+      <tr>
+        <th class="p-4 border-b border-blue-gray-100 bg-blue-gray-50">
+          <p class="block font-sans text-sm antialiased font-normal leading-none text-blue-gray-900 opacity-70">
+            id
+          </p>
+        </th>
+        <th class="p-4 border-b border-blue-gray-100 bg-blue-gray-50">
+          <p class="block font-sans text-sm antialiased font-normal leading-none text-blue-gray-900 opacity-70">
+            Date
+          </p>
+        </th>
+        <th class="p-4 border-b border-blue-gray-100 bg-blue-gray-50">
+          <p class="block font-sans text-sm antialiased font-normal leading-none text-blue-gray-900 opacity-70">
+            Content
+          </p>
+        </th>
+        <th class="p-4 border-b border-blue-gray-100 bg-blue-gray-50">
+          <div>
+            <div class="dropdown inline-block relative rounded">
+              <button class="mr-5 text-white shadow bg-gray-400 hover:bg-gray-300 focus:shadow-outline focus:outline-none font-medium text-sm px-4 py-1.5 text-center inline-flex items-center rounded">
+                <span class="mr-1">Sort by</span>
+                <svg class="fill-current h-4 w-4" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/> </svg>
+              </button>
+              <ul class="shadow dropdown-menu absolute hidden text-gray-700 pt-1 rounded-lg">
+                  <li *ngFor="let minutesSortOption of minutesSortOptions; index as i;">
+                    <a (click)="setMinutesSort(minutesSortOption)" class="bg-white hover:bg-gray-200 py-2 px-4 block whitespace-no-wrap">{{minutesSortOption}}</a>
+                  </li>
+              </ul>
+            </div>
+            <div class="dropdown inline-block relative">
+              <button class="mr-5 text-white shadow bg-gray-400 hover:bg-gray-300 focus:shadow-outline focus:outline-none font-medium text-sm px-4 py-1.5 text-center inline-flex items-center rounded">
+                <span class="mr-1">Order</span>
+                <svg class="fill-current h-4 w-4" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/> </svg>
+              </button>
+              <ul class="shadow dropdown-menu absolute hidden text-gray-700 pt-1 rounded-lg">
+                <li><a (click)="setMinutesOrder('ASC')"  class="bg-white hover:bg-gray-200 py-2 px-4 block whitespace-no-wrap">ASC</a></li>
+                <li><a (click)="setMinutesOrder('DESC')"  class="bg-white hover:bg-gray-200 py-2 px-4 block whitespace-no-wrap">DESC</a></li>
+              </ul>
+            </div>
+          </div>
+
+        </th>
+      </tr>
+        <tr>
+          <th class="p-4 border-b border-blue-gray-100 bg-blue-gray-50">
+          </th>
+          <th class="p-4 border-b border-blue-gray-100 bg-blue-gray-50">
+            <!--<input class="bg-gray-200 dark:bg-gray-300 text-sm appearance-none border-2 border-gray-200 rounded w-full py-1 px-2 text-gray-700 leading-tight focus:outline-none focus:bg-white focus:border-purple-500" id="firstname" type="text" placeholder="John">-->
+            <input type="date" id="minuteDate" name="minuteDate"/>
+          </th>
+          <th class="p-4 border-b border-blue-gray-100 bg-blue-gray-50">
+            <!--<input class="bg-gray-200 dark:bg-gray-300 text-sm appearance-none border-2 border-gray-200 rounded w-full py-1 px-2 text-gray-700 leading-tight focus:outline-none focus:bg-white focus:border-purple-500" id="firstname" type="text" placeholder="John">-->
+            <textarea id="content" name="content" rows="1" class="bg-gray-200 dark:bg-gray-300 text-sm appearance-none border-2 border-gray-200 rounded w-full py-1 px-2 text-gray-700 leading-tight focus:outline-none focus:bg-white focus:border-purple-500">
+            </textarea>
+          </th>
+          <th class="p-4 border-b border-blue-gray-100 bg-blue-gray-50">
+
+            <button id="dropdownMemberCheckboxButton" data-dropdown-toggle="dropdownMemberDefaultCheckbox" class="mr-5 text-white shadow bg-purple-500 hover:bg-purple-400 focus:shadow-outline focus:outline-none font-medium text-sm px-4 py-1.5 text-center inline-flex items-center rounded" type="button">Select members <svg class="w-2.5 h-2.5 ms-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
+            </svg>
+            </button>
+
+            <!-- Dropdown menu -->
+            <div id="dropdownMemberDefaultCheckbox" class="z-10 hidden w-48 bg-white divide-y divide-gray-100 rounded-lg shadow dark:bg-gray-700 dark:divide-gray-600">
+                <ul *ngFor="let user of listMembers" class="p-3 space-y-3 text-sm text-gray-700 dark:text-gray-200" aria-labelledby="dropdownMemberCheckboxButton">
+                  <li>
+                    <div class="flex items-center">
+                      <input id="{{'check' + user.id}}" type="checkbox" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-700 dark:focus:ring-offset-gray-700 focus:ring-2 dark:bg-gray-600 dark:border-gray-500">
+                      <label for="{{'check' + user.id}}" class="ms-2 text-sm font-medium text-gray-900 dark:text-gray-300">{{user.firstname}} {{user.name}}</label>
+                    </div>
+                  </li>
+                </ul>
+            </div>
+
+            <button (click)="addMinute()" class="m-1 shadow bg-yellow-500 hover:bg-yellow-400 focus:shadow-outline focus:outline-none text-white font-bold py-1 px-8 rounded" type="button">
+              +
+            </button>
+          </th>
+        </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let minute of listMinutes">
+        <td class="p-4 border-b border-blue-gray-50">
+          <p class="block font-sans text-sm antialiased font-normal leading-normal text-blue-gray-900">
+            {{minute['id']}}
+          </p>
+        </td>
+        <td class="p-4 border-b border-blue-gray-50">
+          <p class="block font-sans text-sm antialiased font-normal leading-normal text-blue-gray-900">
+            {{minute['date']}}
+          </p>
+        </td>
+        <td class="p-4 border-b border-blue-gray-50">
+          <p class="block font-sans text-sm antialiased font-normal leading-normal text-blue-gray-900">
+            {{minute['content']}}
+          </p>
+        </td>
+        <td class=" border-b border-blue-gray-50">
+          <button (click)="removeMinute(minute['id'])" class="m-1 shadow bg-red-500 hover:bg-red-400 focus:shadow-outline focus:outline-none text-white font-bold py-2 px-2 rounded" type="button">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16">
+              <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
+              <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
+            </svg>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,96 @@
+services:
+  front: 
+    networks:
+      - frontend
+    
+    build: './fr-administration-front'
+
+    #Forwarding on 8080 to indicate that the front is in prod mode
+    ports: 
+      - 8080:80 
+
+  mysql:
+    networks:
+      - frontend
+    image: mysql:8.0
+    volumes:
+        - projet-al:/var/lib/mysql
+    ports:
+        - 3306:3306
+    environment: #Yes, logins aren't very secure, but it's just for example
+        MYSQL_ROOT_PASSWORD: secret
+        MYSQL_DATABASE: mydatabase
+
+  rabbitmq: 
+    image: rabbitmq:3.13-rc-management #We use the management version in prod mode, but it works fine and has helped us solve problems in prod mode
+    networks:
+      - notify
+    ports: 
+      - 5672:5672 
+      #So, we have removed access to the management page
+
+    volumes:
+      - projet-al:/var/lib/rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: myuser
+      RABBITMQ_DEFAULT_PASS: mypassword
+
+  back:
+    networks:
+      - frontend
+      - backend
+      - notify
+    depends_on:
+      - rabbitmq
+
+    build: './fr-administration-back'
+    ports:
+        - 3000:3000    
+
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_USER: root
+      MYSQL_PASSWORD: secret
+      MYSQL_DB: mydatabase
+      MYSQL_PORT: 3306
+
+      FRONT_CORS: http://localhost:8080 #Allows this address to access the back
+
+      RABBITMQ_USER: myuser
+      RABBITMQ_PASS: mypassword
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_QUEUE: email-subscribers
+
+  maildev:
+    image: maildev/maildev
+    networks:
+        - notify
+    ports: 
+      - 1025:1025 #To connect to SMTP server
+      - 1080:1080 #View notifications on the page
+
+  notify-system:
+   networks:
+      - notify
+   depends_on:
+    - rabbitmq
+   restart: on-failure
+   build: './notif-system'
+   environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: myuser
+      RABBITMQ_PASS: mypassword
+      RABBITMQ_QUEUE: email-subscribers
+
+      SMTP_HOST: maildev
+      SMTP_PORT: 1025
+      
+volumes:
+  projet-al:
+
+networks:
+  frontend:
+  backend:
+  notify:
