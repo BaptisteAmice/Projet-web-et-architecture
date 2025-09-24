@@ -1,6 +1,8 @@
 ## Description
 Ce projet a été réalisé dans le cadre des cours de Web-Mobile et architecture de deuxième année de cycle ingénieur à l'ESIR spécialité Informatique (SI).
 
+![Diagramme de déploiement du projet](architecture/documentation/diagramme_de_deploiement.png)
+
 Il consiste en un site web de gestion d'utilisateurs, d'associations et de procès verbaux pour sa version minimale. La version plus avancée vient ajouter divers services (notamment de mail).
 
 Les différentes pages du site sont les suivantes :
